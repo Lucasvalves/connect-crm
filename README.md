@@ -10,7 +10,7 @@ The project aims to demonstrate the ability to implement a full CRUD with authen
 - **Node.js** + **Express**
 - **TypeScript**
 - **Prisma ORM**
-- **SQLite (local database)**
+- **PostgreSQL** (via Docker locally, or Render's managed database in production)
 - **JWT (authentication)**
 - **bcrypt (encryption)**
 - **CORS (access control)**
@@ -68,8 +68,9 @@ The system uses the following main models:
 
 ## Prerequisites
 
-- **Node.js version 18+**
+- **Node.js 18+**
 - **npm** or **yarn**
+- **Docker** (for the local PostgreSQL database)
 - **Git**
 
 ## Installation and Setup
@@ -81,17 +82,29 @@ git clone git@github.com:Lucasvalves/connect-crm.git
 cd connect-crm
 ```
 
-### 2. Backend Setup
+### 2. Start the database
+
+```bash
+docker compose up -d
+```
+
+This starts a PostgreSQL 16 container on port `5432`.
+
+### 3. Backend Setup
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file:
+Create a `.env` file based on the example:
+
+```bash
+cp .env.example .env
+```
 
 ```env
-DATABASE_URL="file:./prisma/dev.db"
+DATABASE_URL="postgresql://connect:connect@localhost:5432/connect_crm"
 JWT_SECRET="your-jwt-secret-here"
 PORT=3333
 ```
@@ -99,7 +112,7 @@ PORT=3333
 Run Prisma migrations:
 
 ```bash
-npx prisma migrate dev
+npx prisma migrate deploy
 ```
 
 Start the server:
