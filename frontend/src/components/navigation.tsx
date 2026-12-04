@@ -24,7 +24,7 @@ export function Navigation() {
     <aside className="fixed inset-y-0 left-0 z-50 flex w-56 flex-col bg-stone-900 text-stone-100">
       {/* Logo */}
       <div className="flex items-center px-5 py-4 border-b border-stone-700/60">
-        <img src="/logomarca.svg" alt="ConnectCRM" className="h-8 w-auto" />
+        <img src="/logo.svg" alt="ConnectCRM" className="h-8 w-8" />
       </div>
 
       {/* Nav links */}
