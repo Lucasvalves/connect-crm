@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import { ContactController } from '../controllers/ContactController'
 import { AuthMiddleware } from '../middleware/AuthMiddleware'
+import { validate } from '../middleware/validate'
+import { createContactSchema, updateContactSchema } from '../schemas/contact.schema'
 
 export class ContactRoutes {
   private router: Router
@@ -17,6 +19,7 @@ export class ContactRoutes {
     this.router.post(
       '/',
       this.authMiddleware.handle.bind(this.authMiddleware),
+      validate(createContactSchema),
       this.contactController.create.bind(this.contactController)
     )
     this.router.get(
@@ -32,6 +35,7 @@ export class ContactRoutes {
     this.router.put(
       '/:id',
       this.authMiddleware.handle.bind(this.authMiddleware),
+      validate(updateContactSchema),
       this.contactController.update.bind(this.contactController)
     )
     this.router.delete(

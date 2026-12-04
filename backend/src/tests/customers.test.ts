@@ -36,12 +36,14 @@ vi.mock('../middleware/AuthMiddleware', () => ({
 
 import { prisma } from '../database/prisma'
 
+const CUSTOMER_ID = '123e4567-e89b-12d3-a456-426614174000'
+
 const BASE_CUSTOMER = {
-  id: 'cust-1',
+  id: CUSTOMER_ID,
   fullName: 'Lucas Veloso',
   createdAt: new Date().toISOString(),
-  emails: [{ id: 'e-1', email: 'lucas@example.com', customerId: 'cust-1' }],
-  phones: [{ id: 'p-1', phone: '71999990000', customerId: 'cust-1' }],
+  emails: [{ id: 'e-1', email: 'lucas@example.com', customerId: CUSTOMER_ID }],
+  phones: [{ id: 'p-1', phone: '71999990000', customerId: CUSTOMER_ID }],
   contacts: [],
 }
 
@@ -72,10 +74,10 @@ describe('GET /customers/:id', () => {
   it('returns customer when found', async () => {
     vi.mocked(prisma.customer.findUnique).mockResolvedValue(BASE_CUSTOMER as any)
 
-    const res = await request(app).get('/customers/cust-1')
+    const res = await request(app).get(`/customers/${CUSTOMER_ID}`)
 
     expect(res.status).toBe(200)
-    expect(res.body.id).toBe('cust-1')
+    expect(res.body.id).toBe(CUSTOMER_ID)
   })
 
   it('returns 400 when customer not found', async () => {
@@ -111,10 +113,10 @@ describe('DELETE /customers/:id', () => {
     vi.mocked(prisma.customer.findUnique).mockResolvedValue(BASE_CUSTOMER as any)
     vi.mocked(prisma.customer.delete).mockResolvedValue(BASE_CUSTOMER as any)
 
-    const res = await request(app).delete('/customers/cust-1')
+    const res = await request(app).delete(`/customers/${CUSTOMER_ID}`)
 
     expect(res.status).toBe(200)
-    expect(prisma.customer.delete).toHaveBeenCalledWith({ where: { id: 'cust-1' } })
+    expect(prisma.customer.delete).toHaveBeenCalledWith({ where: { id: CUSTOMER_ID } })
   })
 
   it('returns 400 when trying to delete non-existent customer', async () => {
@@ -124,5 +126,33 @@ describe('DELETE /customers/:id', () => {
 
     expect(res.status).toBe(400)
     expect(res.body.message).toBe('Customer not found')
+  })
+})
+
+describe('POST /customers — validation', () => {
+  it('returns 422 when fullName is missing', async () => {
+    const res = await request(app)
+      .post('/customers')
+      .send({ emails: [{ email: 'a@b.com' }], phones: [{ phone: '71999990000' }] })
+
+    expect(res.status).toBe(422)
+    expect(res.body.errors[0].field).toBe('fullName')
+  })
+
+  it('returns 422 when email is invalid', async () => {
+    const res = await request(app)
+      .post('/customers')
+      .send({ fullName: 'Lucas', emails: [{ email: 'not-an-email' }], phones: [{ phone: '71999990000' }] })
+
+    expect(res.status).toBe(422)
+    expect(res.body.errors[0].field).toBe('emails.0.email')
+  })
+
+  it('returns 422 when emails array is empty', async () => {
+    const res = await request(app)
+      .post('/customers')
+      .send({ fullName: 'Lucas', emails: [], phones: [{ phone: '71999990000' }] })
+
+    expect(res.status).toBe(422)
   })
 })

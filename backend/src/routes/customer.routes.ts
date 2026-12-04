@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import { CustomerController } from '../controllers/CustomerController'
 import { AuthMiddleware } from '../middleware/AuthMiddleware'
+import { validate } from '../middleware/validate'
+import { createCustomerSchema, updateCustomerSchema } from '../schemas/customer.schema'
 
 class CustomerRoutes {
   private router: Router
@@ -17,6 +19,7 @@ class CustomerRoutes {
     this.router.post(
       '/',
       this.authMiddleware.handle.bind(this.authMiddleware),
+      validate(createCustomerSchema),
       this.customerController.create.bind(this.customerController)
     )
     this.router.get(
@@ -32,6 +35,7 @@ class CustomerRoutes {
     this.router.put(
       '/:id',
       this.authMiddleware.handle.bind(this.authMiddleware),
+      validate(updateCustomerSchema),
       this.customerController.update.bind(this.customerController)
     )
     this.router.delete(

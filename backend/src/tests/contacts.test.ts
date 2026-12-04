@@ -36,13 +36,16 @@ vi.mock('../middleware/AuthMiddleware', () => ({
 
 import { prisma } from '../database/prisma'
 
+const CUSTOMER_ID = '123e4567-e89b-12d3-a456-426614174000'
+const CONTACT_ID  = '223e4567-e89b-12d3-a456-426614174001'
+
 const BASE_CONTACT = {
-  id: 'cont-1',
+  id: CONTACT_ID,
   fullName: 'Maria Silva',
-  customerId: 'cust-1',
-  emails: [{ id: 'ce-1', email: 'maria@example.com', contactId: 'cont-1' }],
-  phones: [{ id: 'cp-1', phone: '71988880000', contactId: 'cont-1' }],
-  customer: { id: 'cust-1', fullName: 'Lucas Veloso', createdAt: new Date().toISOString() },
+  customerId: CUSTOMER_ID,
+  emails: [{ id: 'ce-1', email: 'maria@example.com', contactId: CONTACT_ID }],
+  phones: [{ id: 'cp-1', phone: '71988880000', contactId: CONTACT_ID }],
+  customer: { id: CUSTOMER_ID, fullName: 'Lucas Veloso', createdAt: new Date().toISOString() },
 }
 
 beforeEach(() => vi.clearAllMocks())
@@ -72,11 +75,11 @@ describe('GET /contacts/:id', () => {
   it('returns contact when found', async () => {
     vi.mocked(prisma.contact.findUnique).mockResolvedValue(BASE_CONTACT as any)
 
-    const res = await request(app).get('/contacts/cont-1')
+    const res = await request(app).get(`/contacts/${CONTACT_ID}`)
 
     expect(res.status).toBe(200)
-    expect(res.body.id).toBe('cont-1')
-    expect(res.body.customer.id).toBe('cust-1')
+    expect(res.body.id).toBe(CONTACT_ID)
+    expect(res.body.customer.id).toBe(CUSTOMER_ID)
   })
 
   it('returns 400 when contact not found', async () => {
@@ -97,13 +100,13 @@ describe('POST /contacts', () => {
       .post('/contacts')
       .send({
         fullName: 'Maria Silva',
-        customerId: 'cust-1',
+        customerId: CUSTOMER_ID,
         emails: [{ email: 'maria@example.com' }],
         phones: [{ phone: '71988880000' }],
       })
 
     expect(res.status).toBe(201)
-    expect(res.body.customerId).toBe('cust-1')
+    expect(res.body.customerId).toBe(CUSTOMER_ID)
     expect(prisma.contact.create).toHaveBeenCalledOnce()
   })
 })
@@ -113,10 +116,10 @@ describe('DELETE /contacts/:id', () => {
     vi.mocked(prisma.contact.findUnique).mockResolvedValue(BASE_CONTACT as any)
     vi.mocked(prisma.contact.delete).mockResolvedValue(BASE_CONTACT as any)
 
-    const res = await request(app).delete('/contacts/cont-1')
+    const res = await request(app).delete(`/contacts/${CONTACT_ID}`)
 
     expect(res.status).toBe(200)
-    expect(prisma.contact.delete).toHaveBeenCalledWith({ where: { id: 'cont-1' } })
+    expect(prisma.contact.delete).toHaveBeenCalledWith({ where: { id: CONTACT_ID } })
   })
 
   it('returns 400 when trying to delete non-existent contact', async () => {
