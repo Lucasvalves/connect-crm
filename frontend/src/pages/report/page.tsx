@@ -15,7 +15,7 @@ const customerService = new CustomerService()
 const ReportsPage = () => {
   const { data: customers = [], error } = useSWR<ICustomer[]>(
     '/customers',
-    () => customerService.list()
+    () => customerService.listAll()
   )
 
   const handleExportPDF = () => {

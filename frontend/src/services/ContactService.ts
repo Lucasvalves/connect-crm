@@ -1,9 +1,9 @@
 import { api } from '@/api/api'
-import { type IContact } from '@/interfaces'
+import { type IContact, type IPaginated } from '@/interfaces'
 
 export class ContactService {
-  async list(): Promise<IContact[]> {
-    const response = await api.get('/contacts')
+  async list(page = 1, limit = 10): Promise<IPaginated<IContact>> {
+    const response = await api.get('/contacts', { params: { page, limit } })
     return response.data
   }
 

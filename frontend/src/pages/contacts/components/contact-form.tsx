@@ -74,7 +74,7 @@ export function ContactForm({
 
   const { data: customers = [], error } = useSWR<ICustomer[]>(
     '/customers',
-    () => customerService.list()
+    () => customerService.listAll()
   )
 
   if (error) {

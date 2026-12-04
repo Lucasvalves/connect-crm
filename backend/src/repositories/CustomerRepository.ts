@@ -1,13 +1,34 @@
 import { prisma } from '../database/prisma'
 import { ICreate, IUpdate } from '../interfaces/CustomerInterfaces'
 
-export class CustomerRepository {
-  async findAll() {
-    const result = prisma.customer.findMany({
-      include: { emails: true, phones: true, contacts: true }
-    })
+interface PaginationParams {
+  page: number
+  limit: number
+}
 
-    return result
+export class CustomerRepository {
+  async findAll({ page, limit }: PaginationParams) {
+    const skip = (page - 1) * limit
+
+    const [data, total] = await Promise.all([
+      prisma.customer.findMany({
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: { emails: true, phones: true, contacts: true },
+      }),
+      prisma.customer.count(),
+    ])
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
   }
 
   async findById(id: string) {
@@ -90,7 +111,6 @@ export class CustomerRepository {
 
   async delete(id: string) {
     const result = await prisma.customer.delete({ where: { id } })
-
     return result
   }
 }

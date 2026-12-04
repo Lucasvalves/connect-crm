@@ -19,7 +19,7 @@ const ContactDetailPage = () => {
   )
 
   const { data: customers = [] } = useSWR<ICustomer[]>('/customers', () =>
-    customerService.list()
+    customerService.listAll()
   )
 
   const getClienteNome = (customerId: string) => {

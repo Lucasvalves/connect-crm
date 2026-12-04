@@ -8,26 +8,23 @@ export class ContactController {
     this.contactService = new ContactService()
   }
 
-  async create(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const { fullName, customerId, emails, phones } = req.body
+  async list(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const page  = Math.max(1, parseInt(req.query.page  as string) || 1)
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 10))
 
     try {
-      const contact = await this.contactService.createContact({
-        fullName,
-        customerId,
-        emails,
-        phones
-      })
-      res.status(201).json(contact)
+      const contacts = await this.contactService.listContacts(page, limit)
+      res.status(200).json(contacts)
     } catch (error) {
       next(error)
     }
   }
 
-  async list(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async create(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const { fullName, customerId, emails, phones } = req.body
     try {
-      const contacts = await this.contactService.listContacts()
-      res.status(200).json(contacts)
+      const contact = await this.contactService.createContact({ fullName, customerId, emails, phones })
+      res.status(201).json(contact)
     } catch (error) {
       next(error)
     }
@@ -35,26 +32,19 @@ export class ContactController {
 
   async get(req: Request, res: Response, next: NextFunction): Promise<void> {
     const { id } = req.params
-
     try {
       const contact = await this.contactService.getContact(id)
       res.status(200).json(contact)
     } catch (error) {
-      next(error) 
+      next(error)
     }
   }
 
   async update(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const { fullName, customerId, emails, phones } = req.body
+    const { fullName, emails, phones } = req.body
     const { id } = req.params
-
     try {
-      const contact = await this.contactService.updateContact({
-        id,
-        fullName,
-        emails,
-        phones
-      })
+      const contact = await this.contactService.updateContact({ id, fullName, emails, phones })
       res.status(200).json(contact)
     } catch (error) {
       next(error)
@@ -63,7 +53,6 @@ export class ContactController {
 
   async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
     const { id } = req.params
-
     try {
       const result = await this.contactService.deleteContact(id)
       res.status(200).json(result)

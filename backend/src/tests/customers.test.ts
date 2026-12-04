@@ -2,15 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import request from 'supertest'
 import { app } from '../server'
 
-// ── mock Prisma ──────────────────────────────────────────────────────────────
 vi.mock('../database/prisma', () => ({
   prisma: {
     customer: {
-      findMany:  vi.fn(),
+      findMany:   vi.fn(),
       findUnique: vi.fn(),
-      create:    vi.fn(),
-      update:    vi.fn(),
-      delete:    vi.fn(),
+      create:     vi.fn(),
+      update:     vi.fn(),
+      delete:     vi.fn(),
+      count:      vi.fn(),
     },
     customerEmail: {
       findMany: vi.fn(),
@@ -27,7 +27,6 @@ vi.mock('../database/prisma', () => ({
   },
 }))
 
-// ── mock AuthMiddleware — bypass JWT in tests ────────────────────────────────
 vi.mock('../middleware/AuthMiddleware', () => ({
   AuthMiddleware: vi.fn().mockImplementation(() => ({
     handle: (_req: any, _res: any, next: any) => next(),
@@ -50,23 +49,37 @@ const BASE_CUSTOMER = {
 beforeEach(() => vi.clearAllMocks())
 
 describe('GET /customers', () => {
-  it('returns list of customers', async () => {
+  it('returns paginated list of customers', async () => {
     vi.mocked(prisma.customer.findMany).mockResolvedValue([BASE_CUSTOMER] as any)
+    vi.mocked(prisma.customer.count).mockResolvedValue(1)
 
     const res = await request(app).get('/customers')
 
     expect(res.status).toBe(200)
-    expect(res.body).toHaveLength(1)
-    expect(res.body[0].fullName).toBe('Lucas Veloso')
+    expect(res.body.data).toHaveLength(1)
+    expect(res.body.data[0].fullName).toBe('Lucas Veloso')
+    expect(res.body.meta).toMatchObject({ total: 1, page: 1, limit: 10, totalPages: 1 })
   })
 
-  it('returns empty array when no customers', async () => {
+  it('returns empty data array when no customers', async () => {
     vi.mocked(prisma.customer.findMany).mockResolvedValue([])
+    vi.mocked(prisma.customer.count).mockResolvedValue(0)
 
     const res = await request(app).get('/customers')
 
     expect(res.status).toBe(200)
-    expect(res.body).toEqual([])
+    expect(res.body.data).toEqual([])
+    expect(res.body.meta.total).toBe(0)
+  })
+
+  it('respects page and limit query params', async () => {
+    vi.mocked(prisma.customer.findMany).mockResolvedValue([BASE_CUSTOMER] as any)
+    vi.mocked(prisma.customer.count).mockResolvedValue(25)
+
+    const res = await request(app).get('/customers?page=2&limit=5')
+
+    expect(res.status).toBe(200)
+    expect(res.body.meta).toMatchObject({ total: 25, page: 2, limit: 5, totalPages: 5 })
   })
 })
 

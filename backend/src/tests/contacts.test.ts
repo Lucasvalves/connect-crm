@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import request from 'supertest'
 import { app } from '../server'
 
-// ── mock Prisma ──────────────────────────────────────────────────────────────
 vi.mock('../database/prisma', () => ({
   prisma: {
     contact: {
@@ -11,6 +10,7 @@ vi.mock('../database/prisma', () => ({
       create:     vi.fn(),
       update:     vi.fn(),
       delete:     vi.fn(),
+      count:      vi.fn(),
     },
     contactEmail: {
       findMany: vi.fn(),
@@ -27,7 +27,6 @@ vi.mock('../database/prisma', () => ({
   },
 }))
 
-// ── mock AuthMiddleware ──────────────────────────────────────────────────────
 vi.mock('../middleware/AuthMiddleware', () => ({
   AuthMiddleware: vi.fn().mockImplementation(() => ({
     handle: (_req: any, _res: any, next: any) => next(),
@@ -51,23 +50,27 @@ const BASE_CONTACT = {
 beforeEach(() => vi.clearAllMocks())
 
 describe('GET /contacts', () => {
-  it('returns list of contacts', async () => {
+  it('returns paginated list of contacts', async () => {
     vi.mocked(prisma.contact.findMany).mockResolvedValue([BASE_CONTACT] as any)
+    vi.mocked(prisma.contact.count).mockResolvedValue(1)
 
     const res = await request(app).get('/contacts')
 
     expect(res.status).toBe(200)
-    expect(res.body).toHaveLength(1)
-    expect(res.body[0].fullName).toBe('Maria Silva')
+    expect(res.body.data).toHaveLength(1)
+    expect(res.body.data[0].fullName).toBe('Maria Silva')
+    expect(res.body.meta).toMatchObject({ total: 1, page: 1, limit: 10, totalPages: 1 })
   })
 
-  it('returns empty array when no contacts', async () => {
+  it('returns empty data array when no contacts', async () => {
     vi.mocked(prisma.contact.findMany).mockResolvedValue([])
+    vi.mocked(prisma.contact.count).mockResolvedValue(0)
 
     const res = await request(app).get('/contacts')
 
     expect(res.status).toBe(200)
-    expect(res.body).toEqual([])
+    expect(res.body.data).toEqual([])
+    expect(res.body.meta.total).toBe(0)
   })
 })
 
