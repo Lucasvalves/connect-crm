@@ -76,10 +76,10 @@ const ContactsPage = () => {
 
   if (contacts.length === 0 && page === 1) {
     return (
-      <div className="space-y-6 m-auto container px-4">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Contatos</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Contatos</h1>
             <p className="text-muted-foreground">Gerencie os contatos vinculados aos clientes</p>
           </div>
           <Link to="/contacts/new">
@@ -99,10 +99,10 @@ const ContactsPage = () => {
   }
 
   return (
-    <div className="space-y-6 m-auto container px-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Contatos</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Contatos</h1>
           <p className="text-muted-foreground">Gerencie os contatos vinculados aos clientes</p>
         </div>
         <Link to="/contacts/new">
@@ -112,7 +112,7 @@ const ContactsPage = () => {
 
       <div className="grid gap-4">
         {contacts.map((contact) => (
-          <Card key={contact.id} className="hover:shadow-md transition-shadow">
+          <Card key={contact.id} className="hover:shadow-md hover:border-emerald-200 transition-all duration-200">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="space-y-2">

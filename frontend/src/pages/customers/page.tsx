@@ -66,9 +66,9 @@ const CustomersPage = () => {
 
   if (customers.length === 0 && page === 1) {
     return (
-      <div className="space-y-6 m-auto container px-4">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Clientes</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
           <Link to="/customers/new">
             <Button><Plus className="h-4 w-4 mr-2" />Novo Cliente</Button>
           </Link>
@@ -86,10 +86,10 @@ const CustomersPage = () => {
   }
 
   return (
-    <div className="space-y-6 m-auto container px-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Clientes</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
           <p className="text-muted-foreground">Cadastre e gerencie seus clientes</p>
         </div>
         <Link to="/customers/new">
@@ -99,7 +99,7 @@ const CustomersPage = () => {
 
       <div className="grid gap-4">
         {customers.map((customer) => (
-          <Card key={customer.id} className="hover:shadow-md transition-shadow">
+          <Card key={customer.id} className="hover:shadow-md hover:border-emerald-200 transition-all duration-200">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="space-y-1">
