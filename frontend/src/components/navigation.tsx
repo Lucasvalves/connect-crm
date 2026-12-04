@@ -23,11 +23,8 @@ export function Navigation() {
   return (
     <aside className="fixed inset-y-0 left-0 z-50 flex w-56 flex-col bg-stone-900 text-stone-100">
       {/* Logo */}
-      <div className="flex items-center gap-2 px-5 py-5 border-b border-stone-700/60">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white text-xs font-bold tracking-tight">
-          CC
-        </div>
-        <span className="text-base font-semibold tracking-tight">ConnectCRM</span>
+      <div className="flex items-center px-5 py-4 border-b border-stone-700/60">
+        <img src="/logomarca.svg" alt="ConnectCRM" className="h-8 w-auto" />
       </div>
 
       {/* Nav links */}
